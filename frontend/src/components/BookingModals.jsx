@@ -85,7 +85,7 @@ export function PayModal({ p, onClose, onDone }) {
         <label className="block text-sm font-medium text-ink">Move-in date
           <input type="date" required min={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} className="input mt-1.5" /></label>
         <div className="flex items-center justify-between rounded-xl bg-surface p-4"><span className="text-sm">Booking amount</span><b className="text-xl text-ink">{inr(amount)}</b></div>
-        <p className="text-xs text-slate-500">Your request goes to the owner after payment. If the owner rejects it or you cancel, the payment is marked for refund.</p>
+        <p className="text-xs text-slate-500">Your request goes to the owner after payment. If the owner rejects it or you cancel, the money is refunded to your original payment method, or to the UPI/bank details saved in your Profile.</p>
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Please wait…' : `Pay ${inr(amount)}`}</button>
       </form>
     </Modal>)

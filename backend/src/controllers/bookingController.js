@@ -1,6 +1,7 @@
 import Booking from '../models/Booking.js'
 import Property from '../models/Property.js'
 import { wrap, httpError } from '../middleware/error.js'
+import { startRefund } from '../utils/refund.js'
 const pop = (q) => q.populate('property', 'title images rent location').populate('student', 'name email phone').populate('owner', 'name phone')
 
 export const findBookable = async (student, propertyId, type) => {
@@ -16,15 +17,15 @@ export const create = wrap(async (req, res) => {
   if (!['request', 'visit'].includes(type)) throw httpError(400, 'Invalid booking type') // paid bookings go through /api/payments
   if (type === 'visit') { const d = new Date(visitDate); if (isNaN(d) || d < new Date()) throw httpError(400, 'Choose a future date and time for your visit') }
   const p = await findBookable(req.user, propertyId, type)
-  const booking = await Booking.create({ student: req.user._id, owner: p.owner, property: p._id, type, visitDate: type === 'visit' ? visitDate : undefined, message })
+  const booking = await Booking.create({ student: req.user._id, owner: p.owner, property: p._id, type, visitDate: type === 'visit' ? visitDate : undefined, message, timeline: [{ status: 'pending', at: new Date() }] })
   res.status(201).json({ booking })
 })
 export const my = wrap(async (req, res) => {
   const list = await pop(Booking.find({ student: req.user._id }).sort('-createdAt'))
   const bookings = list.map((b) => {
     const o = b.toJSON(), loc = b.property?.location
-    // owner phone + exact address are shown only after the owner approves
-    if (b.status === 'approved' && b.owner) o.contact = { phone: b.owner.phone, address: [loc?.address, loc?.area, loc?.city].filter(Boolean).join(', ') }
+    // the owner's phone is shown while a request is pending or approved; the exact address only after the owner approves
+    if (['pending', 'approved'].includes(b.status) && b.owner) o.contact = { phone: b.owner.phone, ...(b.status === 'approved' && { address: [loc?.address, loc?.area, loc?.city].filter(Boolean).join(', ') }) }
     if (o.owner) delete o.owner.phone
     return o
   })
@@ -44,7 +45,8 @@ export const setStatus = wrap(async (req, res) => {
   } else throw httpError(403, 'Not allowed')
   const was = b.status
   b.status = status
-  if (['rejected', 'cancelled'].includes(status) && b.paymentStatus === 'paid') b.paymentStatus = 'refund_pending'
+  b.timeline.push({ status, at: new Date() })
+  if (['rejected', 'cancelled'].includes(status)) await startRefund(b) // refunds a paid booking (auto via Razorpay, else queued for the admin)
   await b.save()
   if (status === 'approved') await Property.updateOne({ _id: b.property, availableRooms: { $gt: 0 } }, { $inc: { availableRooms: -1 } })
   if (status === 'cancelled' && was === 'approved') await Property.updateOne({ _id: b.property }, { $inc: { availableRooms: 1 } })

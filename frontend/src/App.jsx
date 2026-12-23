@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import DetailsPage from './pages/DetailsPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
+import PartnerPage from './pages/PartnerPage.jsx'
 import CompareBar from './components/CompareBar.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import { About, Contact } from './pages/InfoPages.jsx'
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/pgs" element={<SearchPage />} />
           <Route path="/pgs/:id" element={<DetailsPage />} />
           <Route path="/compare" element={<ComparePage />} />
+          <Route path="/partners" element={<PartnerPage />} />
           <Route path="/dashboard/*" element={<Dashboard />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />

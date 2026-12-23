@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal, SearchX } from 'lucide-react'
 import { typeOptions, roomOptions, facilityOptions } from '../data.js'
 import { useProperties } from '../useProperties.js'
+import { matchesLocation } from '../search.js'
+import LocationInput from '../components/LocationInput.jsx'
 import PropertyCard, { CardSkeleton } from '../components/PropertyCard.jsx'
 
 const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
@@ -16,9 +18,8 @@ export default function SearchPage() {
   const [sort, setSort] = useState('rating'), [show, setShow] = useState(6), [panel, setPanel] = useState(false)
 
   const list = useMemo(() => {
-    const t = text.toLowerCase()
     return properties.filter((p) =>
-      (!t || [p.title, p.city, p.area].some((s) => s.toLowerCase().includes(t))) &&
+      matchesLocation(p, text) &&
       (!min || p.rent >= +min) && (!max || p.rent <= +max) &&
       (!types.length || types.includes(p.type)) && (!rooms.length || rooms.includes(p.room)) &&
       facs.every((f) => p.facilities.includes(f))
@@ -34,7 +35,7 @@ export default function SearchPage() {
     <div className="container-x py-10">
       <h1 className="text-3xl font-extrabold">Find PGs &amp; hostels</h1>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <input className="input" placeholder="Search by city, area, sector or property name" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search" />
+        <LocationInput placeholder="Search by city, area, sector or property name" value={text} onChange={setText} ariaLabel="Search" />
         <select className="input sm:w-56" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"><option value="rating">Top rated</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
         <button className="btn-outline lg:hidden" onClick={() => setPanel(!panel)}><SlidersHorizontal size={16} />Filters</button>
       </div>

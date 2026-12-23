@@ -31,6 +31,7 @@ export const testimonials = [
   { name:'Rohit Verma', role:'Software engineer, Gurugram', text:'Comparing rent, food and rules side by side saved me a week of calling brokers.' },
   { name:'Sneha Iyer', role:'MBA student, Bangalore', text:'The owner replied within an hour and scheduling a visit was easy.' },
 ]
+export const idTypes = ['College ID', 'Aadhaar', 'Driving Licence', 'Voter ID', 'Passport']
 export const typeOptions = ['Boys PG','Girls PG','Co-Living','Hostel']
 export const roomOptions = ['Single Sharing','Double Sharing','Triple Sharing']
 export const facilityOptions = ['AC','Wi-Fi','Food','Laundry','Parking','Power Backup']

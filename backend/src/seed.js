@@ -8,8 +8,8 @@ await mongoose.connect(process.env.MONGO_URI)
 await User.deleteMany({ email: { $in: [process.env.ADMIN_EMAIL, 'owner@perfectspace.in', 'student@perfectspace.in'] } })
 await Property.deleteMany({})
 await User.create({ name: 'PerfectSpace Admin', email: process.env.ADMIN_EMAIL, phone: '9999999999', password: process.env.ADMIN_PASSWORD, role: 'admin' })
-const owner = await User.create({ name: 'Rakesh Sharma', email: 'owner@perfectspace.in', phone: '9811111111', password: 'Owner@123', role: 'owner' })
-await User.create({ name: 'Ananya Gupta', email: 'student@perfectspace.in', phone: '9822222222', password: 'Student@123', role: 'student' })
+const owner = await User.create({ name: 'Rakesh Sharma', email: 'owner@perfectspace.in', phone: '9811111111', password: 'Owner@123', role: 'owner', verificationStatus: 'verified', verifiedAt: new Date() })
+await User.create({ name: 'Ananya Gupta', email: 'student@perfectspace.in', phone: '9822222222', password: 'Student@123', role: 'student', verificationStatus: 'verified', verifiedAt: new Date() })
 const rows = [
   ['Sunrise Boys PG', 'Boys PG', 'Boys', 'Noida', 'Sector 62', 7500, 'Double Sharing', ['Wi-Fi', 'Food', 'Laundry', 'Power Backup'], true],
   ['Orchid Girls Residency', 'Girls PG', 'Girls', 'Noida', 'Sector 15', 9000, 'Single Sharing', ['AC', 'Wi-Fi', 'Food', 'Parking', 'Laundry'], true],

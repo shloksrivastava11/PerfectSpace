@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { MapPin, Star, Phone, CalendarDays, Send, Check, Utensils, ScrollText, CreditCard, Scale, Navigation } from 'lucide-react'
+import { Link, useParams, useNavigate } from 'react-router-dom'
+import { MapPin, Star, Phone, CalendarDays, Send, Check, Utensils, ScrollText, CreditCard, Scale, Navigation, MessageCircle } from 'lucide-react'
 import { inr } from '../data.js'
 import { api } from '../api.js'
 import { useProperties, useProperty } from '../useProperties.js'
@@ -10,7 +10,7 @@ import Reviews from '../components/Reviews.jsx'
 import { VisitModal, PayModal } from '../components/BookingModals.jsx'
 
 export default function DetailsPage() {
-  const { id } = useParams(), { user, notify, compare, toggleCompare } = useStore()
+  const { id } = useParams(), { user, notify, compare, toggleCompare } = useStore(), nav = useNavigate()
   const { property: p, loading } = useProperty(id), { properties } = useProperties()
   const [img, setImg] = useState(0), [modal, setModal] = useState(null), [sent, setSent] = useState({})
   if (loading) return <div className="container-x py-32 text-center">Loading…</div>
@@ -28,6 +28,10 @@ export default function DetailsPage() {
   const request = async () => {
     if (!allowed()) return
     try { await api('/bookings', { method: 'POST', body: { propertyId: p.id } }); setSent({ ...sent, request: true }); notify('Booking request sent') } catch (e) { notify(e.message) }
+  }
+  const chat = async () => {
+    if (!allowed()) return
+    try { const d = await api('/chats', { method: 'POST', body: { propertyId: p.id } }); nav('/dashboard/messages?c=' + d.id) } catch (e) { notify(e.message) }
   }
   const similar = properties.filter((x) => x.id !== p.id && (x.city === p.city || x.type === p.type)).slice(0, 3)
   const mapQ = encodeURIComponent((revealed && p.address ? p.address + ', ' : p.area + ', ') + p.city)
@@ -61,6 +65,7 @@ export default function DetailsPage() {
           <button className="btn-primary mt-5 w-full" disabled={sent.pay} onClick={open('pay')}><CreditCard size={16} />{sent.pay ? 'Booked, awaiting owner' : `Book online · ${inr(amount)}`}</button>
           <button className="btn-outline mt-3 w-full" disabled={sent.visit} onClick={open('visit')}><CalendarDays size={16} />{sent.visit ? 'Visit requested' : 'Schedule a visit'}</button>
           <button className="btn-outline mt-3 w-full" disabled={sent.request} onClick={request}><Send size={16} />{sent.request ? 'Request sent' : 'Send booking request'}</button>
+          <button className="btn-outline mt-3 w-full" onClick={chat}><MessageCircle size={16} />Chat with owner</button>
           <button className="btn-outline mt-3 w-full" aria-pressed={compare.includes(p.id)} onClick={() => toggleCompare(p.id)}><Scale size={16} />{compare.includes(p.id) ? 'Added to compare' : 'Add to compare'}</button>
           <div className="mt-5 border-t border-slate-100 pt-4 text-sm">
             <p className="text-slate-500">Listed by</p><p className="font-bold text-ink">{p.owner?.name}</p>

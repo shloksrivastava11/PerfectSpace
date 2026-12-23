@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { api } from './api.js'
+import { connectSocket, disconnectSocket, onSocket } from './socket.js'
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
 
@@ -7,10 +8,20 @@ export function StoreProvider({ children }) {
   const [user, setUser] = useState(null)
   const [saved, setSaved] = useState([])
   const [toast, setToast] = useState(null)
+  const [unread, setUnread] = useState(0) // unread chat messages
   const [compare, setCompare] = useState(() => { try { return JSON.parse(localStorage.getItem('ps_compare')) || [] } catch { return [] } })
   const [ready, setReady] = useState(!localStorage.getItem('ps_token'))
   useEffect(() => { localStorage.setItem('ps_compare', JSON.stringify(compare)) }, [compare])
-  const notify = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(null), 2500) }, [])
+  const notify = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(null), 4500) }, [])
+
+  const refreshUnread = useCallback(() => { api('/chats/unread').then((d) => setUnread(d.count)).catch(() => {}) }, [])
+  useEffect(() => { // live connection for chat while a student or owner is logged in
+    if (!user || !['student', 'owner'].includes(user.role)) { setUnread(0); return }
+    connectSocket(localStorage.getItem('ps_token'))
+    refreshUnread()
+    const offs = ['chat:message', 'chat:read', 'connect'].map((e) => onSocket(e, refreshUnread))
+    return () => { offs.forEach((off) => off()); disconnectSocket() }
+  }, [user?.id, user?.role, refreshUnread])
 
   const loadSaved = () => api('/wishlist').then((d) => setSaved(d.properties.map((p) => p.id))).catch(() => {})
   useEffect(() => { // restore session
@@ -35,7 +46,7 @@ export function StoreProvider({ children }) {
     catch (e) { setSaved(saved); notify(e.message) }
   }
   return (
-    <Ctx.Provider value={{ user, setUser, ready, compare, toggleCompare, clearCompare: () => setCompare([]), saved, toggleSave, login, register, logout, notify }}>
+    <Ctx.Provider value={{ unread, refreshUnread, user, setUser, ready, compare, toggleCompare, clearCompare: () => setCompare([]), saved, toggleSave, login, register, logout, notify }}>
       {children}
       {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-sm font-medium text-white shadow-lift">{toast}</div>}
     </Ctx.Provider>

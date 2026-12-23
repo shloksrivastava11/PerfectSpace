@@ -19,3 +19,21 @@ export function useProperty(id) {
   }, [id])
   return s
 }
+// Suggestions for the location search: every city, then every "area, city" of live listings.
+const buildLocations = (rows) => {
+  const cities = new Map(), areas = []
+  for (const r of rows) {
+    if (!r.city) continue
+    cities.set(r.city, (cities.get(r.city) || 0) + r.count)
+    if (r.area) areas.push({ label: `${r.area}, ${r.city}`, count: r.count })
+  }
+  return [...cities].map(([label, count]) => ({ label, count })).concat(areas)
+}
+export function useLocations() {
+  const [opts, setOpts] = useState([])
+  useEffect(() => {
+    api('/properties/locations').then((d) => setOpts(buildLocations(d.locations)))
+      .catch(() => setOpts(buildLocations(mock.map((p) => ({ city: p.city, area: p.area, count: 1 })))))
+  }, [])
+  return opts
+}

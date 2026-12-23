@@ -4,6 +4,7 @@ import { Search, ShieldCheck, IndianRupee, CalendarCheck, UserCheck, Lock, Star 
 import { cities, testimonials, typeOptions } from '../data.js'
 import { useProperties } from '../useProperties.js'
 import PropertyCard, { CardSkeleton } from '../components/PropertyCard.jsx'
+import LocationInput from '../components/LocationInput.jsx'
 
 function Counter({ to, suffix = '' }) {
   const [n, setN] = useState(0), ref = useRef()
@@ -33,7 +34,7 @@ export default function HomePage() {
           <h1 className="max-w-2xl text-4xl font-extrabold text-white sm:text-6xl">Find Your Perfect Space.</h1>
           <p className="mt-5 max-w-xl text-lg text-slate-200">Discover comfortable, affordable and verified PGs and hostels near your college or workplace.</p>
           <form onSubmit={go} className="mt-10 grid gap-3 rounded-2xl bg-white p-3 shadow-lift sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto]">
-            <input className="input" placeholder="Location (city, area or sector)" value={q.city} onChange={(e) => setQ({ ...q, city: e.target.value })} aria-label="Location" />
+            <LocationInput placeholder="Location (city, area or sector)" value={q.city} onChange={(v) => setQ((x) => ({ ...x, city: v }))} />
             <select className="input" value={q.type} onChange={(e) => setQ({ ...q, type: e.target.value })} aria-label="Property type"><option value="">Property type</option>{typeOptions.map((t) => <option key={t}>{t}</option>)}</select>
             <select className="input" value={q.max} onChange={(e) => setQ({ ...q, max: e.target.value })} aria-label="Budget"><option value="">Budget</option>{[6000, 8000, 10000, 15000].map((b) => <option key={b} value={b}>Up to ₹{b.toLocaleString('en-IN')}</option>)}</select>
             <button className="btn-primary"><Search size={18} />Search</button>
